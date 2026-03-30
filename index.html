@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probabilités Conditionnelles — Première</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="lock-screen">
+    <div class="lock-card">
+        <div class="lc-badge">Accès Protégé</div>
+        <h2>Probabilités conditionnelles</h2>
+        <p>Saisissez le code pour accéder aux ressources de Première.</p>
+        <input type="password" id="password-input" placeholder="Code secret...">
+        <button onclick="checkPassword()">Déverrouiller</button>
+        <p id="error-message">Code incorrect. Veuillez réessayer.</p>
+    </div>
+</div>
+
+<nav class="main-nav">
+  <div class="nav-container">
+    <div class="nav-logo">
+      <span style="font-family: var(--serif); font-weight:700;">Probabilités conditionnelles</span>
+    </div>
+    <div class="nav-links">
+      <a href="#def">01 Définitions</a>
+      <a href="#arbre">02 Arbres pondérés</a>
+      <a href="#tableau">03 Tableaux croisés</a>
+      <a href="#totales">04 Prob. totales</a>
+      <a href="#independance">05 Indépendance</a>
+      <a href="#montecarlo">06 Monte-Carlo</a>
+      <a href="#qcm">07 QCM</a>
+      <a href="#contact">08 Contact</a>
+    </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Première · Mathématiques · Probabilités</div>
+    <h1>Probabilités <em>conditionnelles</em><br>et indépendance</h1>
+    <p class="hero-sub">
+      <a href="https://eduscol.education.fr/document/24565/download" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.8rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent3); border: 1px solid rgba(78, 174, 224, 0.35); border-radius: 4px; padding: 0.3rem 0.8rem; text-decoration: none; transition: border-color 0.2s, background 0.2s;" onmouseover="this.style.background='rgba(78,174,224,.08)';this.style.borderColor='var(--accent3)'" onmouseout="this.style.background='';this.style.borderColor='rgba(78,174,224,.35)'">
+    📄 Programme officiel Éduscol ↗
+      </a>
+    </p>
+    
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  01 — DÉFINITIONS
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="def">
+  <span class="section-num">01 — Définitions</span>
+  <h2>Probabilité conditionnelle</h2>
+
+  <p>Soit \(A\) et \(B\) deux événements d'un univers \(\Omega\), avec \(P(A) > 0\).</p>
+
+  <div class="card">
+    <div class="card-title">Définition</div>
+    <p>La <strong>probabilité conditionnelle de \(B\) sachant \(A\)</strong>, notée \(P_A(B)\), est :</p>
+    <div class="formula-box">
+      \[P_A(B) = \frac{P(A \cap B)}{P(A)}\]
+    </div>
+    <p style="margin-bottom:0">On lit : « la probabilité de \(B\) sachant que \(A\) est réalisé ».</p>
+  </div>
+
+  <h3>Règle du produit</h3>
+  <p>En réarrangeant la définition on obtient la <strong>règle du produit</strong> :</p>
+  <div class="formula-box">
+    \[P(A \cap B) = P(A) \times P_A(B)\]
+  </div>
+
+  <div class="card blue">
+    <div class="card-title">Attention — PA(B) ≠ PB(A)</div>
+    <p>Ces deux probabilités sont généralement différentes. Confondre \(P_A(B)\) et \(P_B(A)\) est l'erreur classique des <strong>faux positifs</strong> (paradoxe de la sensibilité/spécificité d'un test médical).</p>
+  </div>
+
+  <!-- Faux positifs interactif -->
+  <h3>Outil — Faux positifs d'un test médical</h3>
+  <p>Ajuste les paramètres du test pour observer la différence entre <em>sensibilité</em> (P_malades(test+)) et <em>valeur prédictive positive</em> (P_test+(malade)).</p>
+
+  <div class="controls" id="fp-controls">
+    <label>Prévalence de la maladie :</label>
+    <input type="range" id="prev" min="1" max="50" value="5" step="1">
+    <span class="val-display" id="prev-val">5%</span>
+
+    <label>Sensibilité :</label>
+    <input type="range" id="sens" min="50" max="100" value="90" step="1">
+    <span class="val-display" id="sens-val">90%</span>
+
+    <label>Spécificité :</label>
+    <input type="range" id="spec" min="50" max="100" value="95" step="1">
+    <span class="val-display" id="spec-val">95%</span>
+  </div>
+
+  <div id="fp-results"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  02 — ARBRES PONDÉRÉS
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="arbre">
+  <span class="section-num">02 — Arbres pondérés</span>
+  <h2>Construire et utiliser un arbre</h2>
+
+  <p>Un <strong>arbre pondéré</strong> représente des épreuves successives. Chaque branche porte la probabilité de l'événement correspondant.</p>
+
+  <div class="card green">
+    <div class="card-title">Règles fondamentales</div>
+    <p><strong>Règle du produit</strong> : la probabilité d'un chemin est le <em>produit</em> des probabilités des branches qui le composent.</p>
+    <p style="margin-bottom:0"><strong>Règle de la somme</strong> : la probabilité d'un événement est la <em>somme</em> des probabilités de tous les chemins qui y mènent.</p>
+  </div>
+
+  <h3>Arbre interactif — Deux épreuves</h3>
+  <p>Configure les probabilités de la première et de la seconde épreuve :</p>
+
+  <div class="controls">
+    <label>P(A) =</label>
+    <input type="range" id="pa" min="5" max="95" value="40" step="5">
+    <span class="val-display" id="pa-val">0.40</span>
+
+    <label>P<sub>A</sub>(B) =</label>
+    <input type="range" id="pab" min="5" max="95" value="70" step="5">
+    <span class="val-display" id="pab-val">0.70</span>
+
+    <label>P<sub>Ā</sub>(B) =</label>
+    <input type="range" id="pacb" min="5" max="95" value="30" step="5">
+    <span class="val-display" id="pacb-val">0.30</span>
+  </div>
+
+  <div class="tree-container">
+    <svg id="tree-svg" viewBox="0 0 700 320"></svg>
+  </div>
+
+  <div id="tree-probs"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  03 — TABLEAUX CROISÉS
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="tableau">
+  <span class="section-num">03 — Tableaux croisés d'effectifs</span>
+  <h2>Probabilités conditionnelles et tableaux</h2>
+
+  <p>Lorsqu'on tire au sort un individu dans une population, les probabilités se lisent directement dans le tableau de fréquences.</p>
+
+  <div class="card blue">
+    <div class="card-title">Méthode de lecture</div>
+    <p>Pour \(P_A(B)\) : <em>restreindre l'univers à la ligne (ou colonne) de \(A\)</em>, puis lire la proportion de \(B\) dans cette ligne.</p>
+  </div>
+
+  <h3>Outil interactif — Tableau croisé</h3>
+  <p>Modifie les effectifs puis sélectionne deux événements pour calculer la probabilité conditionnelle.</p>
+
+  <div id="cross-tool"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  04 — PROBABILITÉS TOTALES
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="totales">
+  <span class="section-num">04 — Formule des probabilités totales</span>
+  <h2>Partition de l'univers</h2>
+
+  <p>Si \(A_1, A_2, \ldots, A_n\) forment une <strong>partition</strong> de \(\Omega\) (événements deux à deux incompatibles et d'union \(\Omega\)), alors pour tout événement \(B\) :</p>
+
+  <div class="formula-box">
+    \[P(B) = P(A_1) \cdot P_{A_1}(B) + P(A_2) \cdot P_{A_2}(B) + \cdots + P(A_n) \cdot P_{A_n}(B)\]
+  </div>
+
+  <h3>Cas \(n = 2\) — L'arbre revisité</h3>
+  <div class="formula-box">
+    \[P(B) = P(A) \cdot P_A(B) + P(\bar{A}) \cdot P_{\bar{A}}(B)\]
+  </div>
+
+  <div id="totales-demo"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  05 — INDÉPENDANCE
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="independance">
+  <span class="section-num">05 — Indépendance</span>
+  <h2>Deux événements indépendants</h2>
+
+  <div class="card">
+    <div class="card-title">Définition</div>
+    <p>Deux événements \(A\) et \(B\) sont <strong>indépendants</strong> si et seulement si :</p>
+    <div class="formula-box">
+      \[P(A \cap B) = P(A) \times P(B)\]
+    </div>
+    <p style="margin-bottom:0">Équivalent : \(P_A(B) = P(B)\), c'est-à-dire que réaliser \(A\) ne modifie pas la probabilité de \(B\).</p>
+  </div>
+
+  <h3>Représentation d'épreuves indépendantes</h3>
+  <p>Pour deux épreuves indépendantes, l'arbre a des <em>branches identiques</em> sur chaque étage, et on peut aussi utiliser un <strong>tableau à double entrée</strong>.</p>
+
+  <div id="indep-tool"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  06 — MONTE-CARLO
+════════════════════════════════════════════ -->
+<div class="section fade-in" id="montecarlo">
+  <span class="section-num">06 — Méthode de Monte-Carlo</span>
+  <h2>Estimation de \(\pi\)</h2>
+
+  <p>On tire aléatoirement des points dans un carré de côté 2 centré à l'origine. La probabilité qu'un point tombe dans le disque unité est :</p>
+  <div class="formula-box">
+    \[P(\text{dans le disque}) = \frac{\text{aire du disque}}{\text{aire du carré}} = \frac{\pi r^2}{(2r)^2} = \frac{\pi}{4}\]
+  </div>
+  <p>Donc \(\pi \approx 4 \times \frac{\text{nb de points dans le disque}}{\text{nb total de points}}\).</p>
+
+  <div class="controls">
+    <button class="btn" onclick="mcRun(100)">+100 points</button>
+    <button class="btn" onclick="mcRun(1000)">+1 000 points</button>
+    <button class="btn" onclick="mcRun(5000)">+5 000 points</button>
+    <button class="btn secondary" onclick="mcReset()">Réinitialiser</button>
+  </div>
+
+  <canvas id="mc-canvas" width="420" height="420"></canvas>
+
+  <div class="mc-stats">
+    <div class="mc-stat"><div class="label">Points tirés</div><div class="value" id="mc-n">0</div></div>
+    <div class="mc-stat"><div class="label">Dans le disque</div><div class="value" id="mc-in">0</div></div>
+    <div class="mc-stat"><div class="label">Estimation de π</div><div class="value" id="mc-pi">—</div></div>
+    <div class="mc-stat"><div class="label">Erreur absolue</div><div class="value" id="mc-err">—</div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  07 — QCM
+════════════════════════════════════════════ -->
+<div class="qcm-section fade-in" id="qcm">
+  <div class="qcm-inner">
+    <span class="section-num">07 — S'entraîner</span>
+    <h2>QCM interactif</h2>
+
+    <div class="timer-bar">
+      <div class="timer-display" id="timer-display">00:00</div>
+      <div class="timer-controls">
+        <button class="btn secondary" onclick="toggleTimer()" id="timer-btn" style="font-size:.7rem;padding:6px 12px;">⏸ Pause</button>
+        <button class="btn secondary" onclick="resetTimer()" style="font-size:.7rem;padding:6px 12px;">↺ Reset</button>
+      </div>
+      <div class="toggle-row" style="margin-left:8px;">
+        <label class="toggle">
+          <input type="checkbox" id="timer-toggle" checked onchange="toggleTimerDisplay()">
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="color:rgba(247,244,238,.6);font-size:.8rem;">Afficher le chrono</span>
+      </div>
+      <div class="score-badge" id="score-badge">Score : 0 / 0</div>
+    </div>
+
+    <div id="qcm-container"></div>
+    <div class="qcm-controls">
+      <button class="btn accent" onclick="nextQuestion()">Question suivante →</button>
+      <button class="btn secondary" onclick="shuffleQCM()">↻ Nouveau QCM</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+  08 — CONTACT & LIENS
+════════════════════════════════════════════ -->
+<section id="contact" class="section">
+    <span class="sec-num">04</span>
+    <h2>Contact & Ressources</h2>
+    
+    <div class="contact-grid">
+        <a href="https://forms.gle/JEVVRr9GfTMru5mM8" class="contact-card" target="_blank">
+            <div class="cc-icon">📋</div>
+            <div class="cc-text">
+                <strong>Formulaire</strong>
+                <span>Google Forms</span>
+            </div>
+        </a>
+        <a href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" class="contact-card" target="_blank">
+            <div class="cc-icon">👨‍👩‍👧</div>
+            <div class="cc-text">
+                <strong>Parents</strong>
+                <span>Calendly (15 min)</span>
+            </div>
+        </a>
+    </div>
+
+    <h3 style="margin-top: 2rem; font-family: var(--cond); text-transform: uppercase; font-size: 0.9rem; color: var(--mid);">Accès Rapide</h3>
+    <div class="qr-row" style="display: flex; gap: 2rem; margin-top: 1rem;">
+        <div class="qr-item">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR Formulaire">
+            <div class="qr-lbl" style="font-family: var(--mono); font-size: 0.7rem; text-align: center; margin-top: 0.5rem;">Formulaire</div>
+        </div>
+        <div class="qr-item">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+            <div class="qr-lbl" style="font-family: var(--mono); font-size: 0.7rem; text-align: center; margin-top: 0.5rem;">RDV Parents</div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<div style="background:var(--ink);color:rgba(247,244,238,.5);text-align:center;padding:28px;font-size:.78rem;font-family:var(--mono);">
+  Probabilités Conditionnelles & Indépendance · Première · <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe632annexe1063168pdf-84156.pdf" target="_blank" rel="noopener noreferrer">Programme officiel 2021</a>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
